@@ -44,7 +44,7 @@ export default function HeroParticles() {
                 const y = particle.y * height;
                 context.beginPath();
                 context.arc(x, y, particle.radius, 0, Math.PI * 2);
-                context.fillStyle = 'rgba(166, 196, 180, 0.52)';
+                context.fillStyle = 'rgba(188, 198, 209, 0.42)';
                 context.fill();
 
                 for (let next = index + 1; next < particles.length; next += 1) {
@@ -55,7 +55,7 @@ export default function HeroParticles() {
                         context.beginPath();
                         context.moveTo(x, y);
                         context.lineTo(particles[next].x * width, particles[next].y * height);
-                        context.strokeStyle = `rgba(166, 196, 180, ${(1 - distance / 110) * 0.08})`;
+                        context.strokeStyle = `rgba(188, 198, 209, ${(1 - distance / 110) * 0.08})`;
                         context.stroke();
                     }
                 }

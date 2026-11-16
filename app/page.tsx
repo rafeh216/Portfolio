@@ -49,18 +49,17 @@ const techStack: { category: string; items: { name: string; icon: IconType }[] }
         { name: 'Tailwind CSS', icon: SiTailwindcss },
         { name: 'Bootstrap', icon: SiBootstrap }, { name: 'GSAP', icon: SiGsap },
     ] },
-    { category: 'Backend & data', items: [
+    { category: 'Backend', items: [
         { name: 'Node.js', icon: SiNodedotjs }, { name: 'Express', icon: SiExpress },
+    ] },
+    { category: 'Databases', items: [
         { name: 'MongoDB', icon: SiMongodb }, { name: 'PostgreSQL', icon: SiPostgresql },
         { name: 'MySQL', icon: SiMysql },
     ] },
-    { category: 'Tools', items: [
+    { category: 'Tools & platforms', items: [
         { name: 'Git', icon: SiGit }, { name: 'GitHub', icon: SiGithub },
         { name: 'VS Code', icon: VscVscode }, { name: 'Postman', icon: SiPostman },
-        { name: 'Jira', icon: SiJira },
-        { name: 'YAML', icon: SiYaml },
-    ] },
-    { category: 'Low-code & delivery', items: [
+        { name: 'Jira', icon: SiJira }, { name: 'YAML', icon: SiYaml },
         { name: 'Mendix', icon: TbAutomation }, { name: 'Vercel', icon: SiVercel },
         { name: 'Render', icon: SiRender },
     ] },
@@ -72,7 +71,7 @@ const projects = [
         outcome: 'A shared workspace that keeps student projects, supervisors, and coordinators in sync.',
         problem: 'Project coordination and progress updates were scattered.',
         solution: 'Created role-based dashboards, group management, and progress tracking.',
-        result: 'A single portal for the full project lifecycle. (Replace with measured impact.)',
+        result: 'A single portal for the full project lifecycle.',
         tags: ['React', 'Node.js', 'MongoDB', 'JWT'],
         image: '/projects/fyp-management.svg',
         live: 'https://fyp-management-system-jet.vercel.app/login',
@@ -159,7 +158,7 @@ export default function Home() {
     const [menuOpen, setMenuOpen] = useState(false);
     const [theme, setTheme] = useState<'dark' | 'light'>('dark');
     const [scrollProgress, setScrollProgress] = useState(0);
-    const [formState, setFormState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
+    const [formState, setFormState] = useState<'idle' | 'email-ready'>('idle');
 
     useEffect(() => {
         const savedTheme = document.documentElement.dataset.theme;
@@ -201,24 +200,16 @@ export default function Home() {
         window.localStorage.setItem('theme', nextTheme);
     };
 
-    const submitContactForm = async (event: FormEvent<HTMLFormElement>) => {
+    const submitContactForm = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
-        setFormState('sending');
-        const form = event.currentTarget;
-        const formData = new FormData(form);
-        try {
-            // TODO: Replace YOUR_FORMSPREE_ID with the ID from your free Formspree form.
-            const response = await fetch('https://formspree.io/f/YOUR_FORMSPREE_ID', {
-                method: 'POST',
-                body: formData,
-                headers: { Accept: 'application/json' },
-            });
-            if (!response.ok) throw new Error('The contact form endpoint returned an error.');
-            setFormState('sent');
-            form.reset();
-        } catch {
-            setFormState('error');
-        }
+        const formData = new FormData(event.currentTarget);
+        const name = String(formData.get('name') ?? '').trim();
+        const email = String(formData.get('email') ?? '').trim();
+        const message = String(formData.get('message') ?? '').trim();
+        const subject = encodeURIComponent(`Portfolio inquiry from ${name}`);
+        const body = encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\n${message}`);
+        setFormState('email-ready');
+        window.location.href = `mailto:abbasirafay64@gmail.com?subject=${subject}&body=${body}`;
     };
 
     const handleProjectMove = (event: MouseEvent<HTMLElement>) => {
@@ -275,6 +266,15 @@ export default function Home() {
                 <HeroParticles />
                 <div className="hero-glow" aria-hidden="true" />
                 <div className="container hero-content">
+                    <div className="hero-visual" aria-hidden="true">
+                        <span className="hero-visual-orbit hero-visual-orbit-outer" />
+                        <span className="hero-visual-orbit hero-visual-orbit-middle" />
+                        <span className="hero-visual-orbit hero-visual-orbit-inner" />
+                        <span className="hero-visual-satellite hero-visual-satellite-one" />
+                        <span className="hero-visual-satellite hero-visual-satellite-two" />
+                        <div className="hero-visual-core"><span>AR<span>.</span></span></div>
+                        <div className="hero-visual-caption"><span>FRONTEND</span><span>BACKEND</span></div>
+                    </div>
                     <div className="availability"><span /> Open to opportunities</div>
                     <TextReveal as="h1" className="hero-title" delay={0.08}>Full Stack Developer</TextReveal>
                     <p className="hero-name">Abdul Rafay Abbasi</p>
@@ -442,16 +442,23 @@ export default function Home() {
                         {projects.map((project, index) => (
                             <ScrollReveal key={project.title} delay={index * 0.08}>
                                 <article className="project-card" onMouseMove={handleProjectMove} onMouseLeave={resetProjectTilt}>
-                                    <div className="project-preview">
-                                        {project.image ? (
-                                            <Image src={project.image} alt={`${project.title} application preview`} fill sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 33vw" loading="lazy" />
-                                        ) : (
-                                            <div className="project-image-placeholder" aria-hidden="true">
-                                                <span>{project.title}</span>
-                                                <small>Project preview</small>
-                                            </div>
-                                        )}
-                                        <span className="project-index">0{index + 1}</span>
+                                    <div className="project-window">
+                                        <div className="project-window-bar" aria-hidden="true">
+                                            <span className="project-window-controls"><i /><i /><i /></span>
+                                            <span className="project-window-title">{project.title}</span>
+                                            <span className="project-window-indicator">↗</span>
+                                        </div>
+                                        <div className="project-preview">
+                                            {project.image ? (
+                                                <Image src={project.image} alt={`${project.title} application preview`} fill sizes="(max-width: 760px) 100vw, (max-width: 1100px) 90vw, 680px" loading="lazy" />
+                                            ) : (
+                                                <div className="project-image-placeholder" aria-hidden="true">
+                                                    <span>{project.title}</span>
+                                                    <small>Project preview</small>
+                                                </div>
+                                            )}
+                                            <span className="project-index">0{index + 1}</span>
+                                        </div>
                                     </div>
                                     <div className="project-content">
                                         <h3>{project.title}</h3>
@@ -470,7 +477,7 @@ export default function Home() {
                                                 rel={project.live ? 'noopener noreferrer' : undefined}
                                                 aria-disabled={!project.live}
                                                 tabIndex={project.live ? 0 : -1}
-                                                title={project.live ? 'Open live demo' : 'TODO: Add a live demo URL'}
+                                                title={project.live ? 'Open live demo' : 'Live demo unavailable'}
                                             >
                                                 Live Demo <FiArrowUpRight aria-hidden="true" />
                                             </a>
@@ -481,7 +488,7 @@ export default function Home() {
                                                 rel={project.github ? 'noopener noreferrer' : undefined}
                                                 aria-disabled={!project.github}
                                                 tabIndex={project.github ? 0 : -1}
-                                                title={project.github ? 'Open GitHub repository' : 'TODO: Add a GitHub URL'}
+                                                title={project.github ? 'Open GitHub repository' : 'GitHub repository unavailable'}
                                             >
                                                 GitHub <FiArrowUpRight aria-hidden="true" />
                                             </a>
@@ -519,14 +526,12 @@ export default function Home() {
                         <input id="contact-email" name="email" type="email" autoComplete="email" placeholder="you@example.com" required />
                         <label htmlFor="contact-message">Message</label>
                         <textarea id="contact-message" name="message" rows={5} placeholder="What would you like to build?" required minLength={10} />
-                        <button className="button button-primary form-submit" type="submit" disabled={formState === 'sending'}>
-                            {formState === 'sending' ? 'Sending…' : 'Send message'} <FiArrowUpRight aria-hidden="true" />
+                        <button className="button button-primary form-submit" type="submit">
+                            Open email draft <FiArrowUpRight aria-hidden="true" />
                         </button>
                         <p className={`form-status ${formState}`} aria-live="polite">
-                            {formState === 'sent' && 'Thanks for reaching out. Your message has been sent.'}
-                            {formState === 'error' && 'The form could not send your message. Please email me directly or check the Formspree setup.'}
+                            {formState === 'email-ready' && 'Your email app should open with a prefilled message. Review and send it there.'}
                         </p>
-                        <p className="form-note">TODO: Configure the free Formspree endpoint in the form handler.</p>
                     </form>
                 </div>
             </section>
